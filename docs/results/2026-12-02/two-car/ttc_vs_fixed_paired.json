@@ -1,0 +1,103 @@
+{
+  "definitions": {
+    "difference": "TTC minus fixed discount 0.8; joint time only on common contact-free completions",
+    "high_conflict": "Original recording has geometric class later_contact or near_miss_sampled, independent of controller outcomes",
+    "clusters": "dataset and source file (255 recording/file clusters in the full cohort, including 15 Waymo TFRecord files)",
+    "bootstrap": "5000 paired recording-cluster resamples, seed 20261128",
+    "tie_tolerance_s": 1e-08
+  },
+  "results": {
+    "continuous_all": {
+      "pairs": 125932,
+      "ttc_only_safe_complete": 1,
+      "fixed_only_safe_complete": 0,
+      "ttc_only_contact": 0,
+      "fixed_only_contact": 0,
+      "ttc_only_near_miss": 1,
+      "fixed_only_near_miss": 1,
+      "common_safe_completions": 125676,
+      "ttc_faster": 467,
+      "ttc_slower": 651,
+      "joint_time_ties": 124558,
+      "mean_delta_ms": 4.979991688763942,
+      "ci95_delta_ms": [
+        3.7515242395058417,
+        6.615369580878733
+      ],
+      "clusters_joint_time": 255,
+      "mean_delta_a_ms": 8.628338579504302,
+      "mean_delta_b_ms": -0.954575736242616,
+      "ttc_at_least_0p1s_faster": 440,
+      "fixed_at_least_0p1s_faster": 629
+    },
+    "continuous_observed_high_conflict": {
+      "pairs": 7797,
+      "ttc_only_safe_complete": 0,
+      "fixed_only_safe_complete": 0,
+      "ttc_only_contact": 0,
+      "fixed_only_contact": 0,
+      "ttc_only_near_miss": 0,
+      "fixed_only_near_miss": 0,
+      "common_safe_completions": 7651,
+      "ttc_faster": 62,
+      "ttc_slower": 52,
+      "joint_time_ties": 7537,
+      "mean_delta_ms": 0.2359147719674318,
+      "ci95_delta_ms": [
+        -2.299142184903789,
+        2.811218907244122
+      ],
+      "clusters_joint_time": 229,
+      "mean_delta_a_ms": 7.9534118484899405,
+      "mean_delta_b_ms": -4.779454505731754,
+      "ttc_at_least_0p1s_faster": 58,
+      "fixed_at_least_0p1s_faster": 46
+    },
+    "discrete_all": {
+      "pairs": 125932,
+      "ttc_only_safe_complete": 0,
+      "fixed_only_safe_complete": 0,
+      "ttc_only_contact": 0,
+      "fixed_only_contact": 0,
+      "ttc_only_near_miss": 0,
+      "fixed_only_near_miss": 0,
+      "common_safe_completions": 125679,
+      "ttc_faster": 440,
+      "ttc_slower": 596,
+      "joint_time_ties": 124643,
+      "mean_delta_ms": 4.510689616292413,
+      "ci95_delta_ms": [
+        3.4571522724627197,
+        5.828516526546567
+      ],
+      "clusters_joint_time": 255,
+      "mean_delta_a_ms": 8.185461245747575,
+      "mean_delta_b_ms": -1.1413694203329707,
+      "ttc_at_least_0p1s_faster": 426,
+      "fixed_at_least_0p1s_faster": 580
+    },
+    "discrete_observed_high_conflict": {
+      "pairs": 7797,
+      "ttc_only_safe_complete": 0,
+      "fixed_only_safe_complete": 0,
+      "ttc_only_contact": 0,
+      "fixed_only_contact": 0,
+      "ttc_only_near_miss": 0,
+      "fixed_only_near_miss": 0,
+      "common_safe_completions": 7653,
+      "ttc_faster": 36,
+      "ttc_slower": 44,
+      "joint_time_ties": 7573,
+      "mean_delta_ms": 3.125266292799661,
+      "ci95_delta_ms": [
+        -0.2980666214143442,
+        7.507543621209489
+      ],
+      "clusters_joint_time": 229,
+      "mean_delta_a_ms": 6.580312656523099,
+      "mean_delta_b_ms": -3.1104722928042814,
+      "ttc_at_least_0p1s_faster": 36,
+      "fixed_at_least_0p1s_faster": 42
+    }
+  }
+}

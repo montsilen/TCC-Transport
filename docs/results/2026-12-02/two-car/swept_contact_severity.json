@@ -1,0 +1,367 @@
+{
+  "threshold_mps": 5.0,
+  "by_method": {
+    "continuous_ttc": {
+      "scenes": 125932,
+      "lower_severity_contact": 37,
+      "higher_severity_contact": 5,
+      "initial_contact": 139,
+      "any_contact": 181,
+      "lower_severity_contact_rate": 0.0002938093574309945,
+      "higher_severity_contact_rate": 3.970396722040466e-05,
+      "initial_contact_rate": 0.0011037702887272496,
+      "any_contact_rate": 0.0014372836133786488
+    },
+    "discrete_ttc": {
+      "scenes": 125932,
+      "lower_severity_contact": 37,
+      "higher_severity_contact": 5,
+      "initial_contact": 139,
+      "any_contact": 181,
+      "lower_severity_contact_rate": 0.0002938093574309945,
+      "higher_severity_contact_rate": 3.970396722040466e-05,
+      "initial_contact_rate": 0.0011037702887272496,
+      "any_contact_rate": 0.0014372836133786488
+    },
+    "continuous_fixed_discount": {
+      "scenes": 125932,
+      "lower_severity_contact": 37,
+      "higher_severity_contact": 5,
+      "initial_contact": 139,
+      "any_contact": 181,
+      "lower_severity_contact_rate": 0.0002938093574309945,
+      "higher_severity_contact_rate": 3.970396722040466e-05,
+      "initial_contact_rate": 0.0011037702887272496,
+      "any_contact_rate": 0.0014372836133786488
+    },
+    "discrete_fixed_discount": {
+      "scenes": 125932,
+      "lower_severity_contact": 37,
+      "higher_severity_contact": 5,
+      "initial_contact": 139,
+      "any_contact": 181,
+      "lower_severity_contact_rate": 0.0002938093574309945,
+      "higher_severity_contact_rate": 3.970396722040466e-05,
+      "initial_contact_rate": 0.0011037702887272496,
+      "any_contact_rate": 0.0014372836133786488
+    },
+    "two_layer_mpc": {
+      "scenes": 125932,
+      "lower_severity_contact": 612,
+      "higher_severity_contact": 701,
+      "initial_contact": 139,
+      "any_contact": 1452,
+      "lower_severity_contact_rate": 0.004859765587777531,
+      "higher_severity_contact_rate": 0.005566496204300734,
+      "initial_contact_rate": 0.0011037702887272496,
+      "any_contact_rate": 0.011530032080805514
+    },
+    "human": {
+      "scenes": 125932,
+      "lower_severity_contact": 1862,
+      "higher_severity_contact": 242,
+      "initial_contact": 139,
+      "any_contact": 2243,
+      "lower_severity_contact_rate": 0.014785757392878697,
+      "higher_severity_contact_rate": 0.0019216720134675857,
+      "initial_contact_rate": 0.0011037702887272496,
+      "any_contact_rate": 0.017811199695073533
+    },
+    "fixed_release_5m": {
+      "scenes": 6107,
+      "lower_severity_contact": 15,
+      "higher_severity_contact": 46,
+      "initial_contact": 0,
+      "any_contact": 61,
+      "lower_severity_contact_rate": 0.0024561978057966267,
+      "higher_severity_contact_rate": 0.007532339937776323,
+      "initial_contact_rate": 0.0,
+      "any_contact_rate": 0.009988537743572948
+    }
+  },
+  "by_dataset": {
+    "INTERACTION": {
+      "continuous_ttc": {
+        "scenes": 97929,
+        "lower_severity_contact": 2,
+        "higher_severity_contact": 0,
+        "initial_contact": 11,
+        "any_contact": 13,
+        "lower_severity_contact_rate": 2.042295949105985e-05,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.00011232627720082917,
+        "any_contact_rate": 0.00013274923669188903
+      },
+      "discrete_ttc": {
+        "scenes": 97929,
+        "lower_severity_contact": 2,
+        "higher_severity_contact": 0,
+        "initial_contact": 11,
+        "any_contact": 13,
+        "lower_severity_contact_rate": 2.042295949105985e-05,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.00011232627720082917,
+        "any_contact_rate": 0.00013274923669188903
+      },
+      "continuous_fixed_discount": {
+        "scenes": 97929,
+        "lower_severity_contact": 2,
+        "higher_severity_contact": 0,
+        "initial_contact": 11,
+        "any_contact": 13,
+        "lower_severity_contact_rate": 2.042295949105985e-05,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.00011232627720082917,
+        "any_contact_rate": 0.00013274923669188903
+      },
+      "discrete_fixed_discount": {
+        "scenes": 97929,
+        "lower_severity_contact": 2,
+        "higher_severity_contact": 0,
+        "initial_contact": 11,
+        "any_contact": 13,
+        "lower_severity_contact_rate": 2.042295949105985e-05,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.00011232627720082917,
+        "any_contact_rate": 0.00013274923669188903
+      },
+      "two_layer_mpc": {
+        "scenes": 97929,
+        "lower_severity_contact": 241,
+        "higher_severity_contact": 593,
+        "initial_contact": 11,
+        "any_contact": 845,
+        "lower_severity_contact_rate": 0.0024609666186727118,
+        "higher_severity_contact_rate": 0.006055407489099245,
+        "initial_contact_rate": 0.00011232627720082917,
+        "any_contact_rate": 0.008628700384972786
+      },
+      "human": {
+        "scenes": 97929,
+        "lower_severity_contact": 110,
+        "higher_severity_contact": 2,
+        "initial_contact": 11,
+        "any_contact": 123,
+        "lower_severity_contact_rate": 0.0011232627720082918,
+        "higher_severity_contact_rate": 2.042295949105985e-05,
+        "initial_contact_rate": 0.00011232627720082917,
+        "any_contact_rate": 0.0012560120087001807
+      },
+      "fixed_release_5m": {
+        "scenes": 6107,
+        "lower_severity_contact": 15,
+        "higher_severity_contact": 46,
+        "initial_contact": 0,
+        "any_contact": 61,
+        "lower_severity_contact_rate": 0.0024561978057966267,
+        "higher_severity_contact_rate": 0.007532339937776323,
+        "initial_contact_rate": 0.0,
+        "any_contact_rate": 0.009988537743572948
+      }
+    },
+    "SinD": {
+      "continuous_ttc": {
+        "scenes": 6292,
+        "lower_severity_contact": 6,
+        "higher_severity_contact": 0,
+        "initial_contact": 34,
+        "any_contact": 40,
+        "lower_severity_contact_rate": 0.0009535918626827717,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.00540368722186904,
+        "any_contact_rate": 0.006357279084551812
+      },
+      "discrete_ttc": {
+        "scenes": 6292,
+        "lower_severity_contact": 6,
+        "higher_severity_contact": 0,
+        "initial_contact": 34,
+        "any_contact": 40,
+        "lower_severity_contact_rate": 0.0009535918626827717,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.00540368722186904,
+        "any_contact_rate": 0.006357279084551812
+      },
+      "continuous_fixed_discount": {
+        "scenes": 6292,
+        "lower_severity_contact": 6,
+        "higher_severity_contact": 0,
+        "initial_contact": 34,
+        "any_contact": 40,
+        "lower_severity_contact_rate": 0.0009535918626827717,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.00540368722186904,
+        "any_contact_rate": 0.006357279084551812
+      },
+      "discrete_fixed_discount": {
+        "scenes": 6292,
+        "lower_severity_contact": 6,
+        "higher_severity_contact": 0,
+        "initial_contact": 34,
+        "any_contact": 40,
+        "lower_severity_contact_rate": 0.0009535918626827717,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.00540368722186904,
+        "any_contact_rate": 0.006357279084551812
+      },
+      "two_layer_mpc": {
+        "scenes": 6292,
+        "lower_severity_contact": 71,
+        "higher_severity_contact": 29,
+        "initial_contact": 34,
+        "any_contact": 134,
+        "lower_severity_contact_rate": 0.011284170375079465,
+        "higher_severity_contact_rate": 0.004609027336300063,
+        "initial_contact_rate": 0.00540368722186904,
+        "any_contact_rate": 0.02129688493324857
+      },
+      "human": {
+        "scenes": 6292,
+        "lower_severity_contact": 467,
+        "higher_severity_contact": 48,
+        "initial_contact": 34,
+        "any_contact": 549,
+        "lower_severity_contact_rate": 0.0742212333121424,
+        "higher_severity_contact_rate": 0.007628734901462174,
+        "initial_contact_rate": 0.00540368722186904,
+        "any_contact_rate": 0.08725365543547361
+      }
+    },
+    "Songdo": {
+      "continuous_ttc": {
+        "scenes": 18781,
+        "lower_severity_contact": 25,
+        "higher_severity_contact": 5,
+        "initial_contact": 83,
+        "any_contact": 113,
+        "lower_severity_contact_rate": 0.0013311325275544433,
+        "higher_severity_contact_rate": 0.0002662265055108887,
+        "initial_contact_rate": 0.004419359991480752,
+        "any_contact_rate": 0.006016719024546084
+      },
+      "discrete_ttc": {
+        "scenes": 18781,
+        "lower_severity_contact": 25,
+        "higher_severity_contact": 5,
+        "initial_contact": 83,
+        "any_contact": 113,
+        "lower_severity_contact_rate": 0.0013311325275544433,
+        "higher_severity_contact_rate": 0.0002662265055108887,
+        "initial_contact_rate": 0.004419359991480752,
+        "any_contact_rate": 0.006016719024546084
+      },
+      "continuous_fixed_discount": {
+        "scenes": 18781,
+        "lower_severity_contact": 25,
+        "higher_severity_contact": 5,
+        "initial_contact": 83,
+        "any_contact": 113,
+        "lower_severity_contact_rate": 0.0013311325275544433,
+        "higher_severity_contact_rate": 0.0002662265055108887,
+        "initial_contact_rate": 0.004419359991480752,
+        "any_contact_rate": 0.006016719024546084
+      },
+      "discrete_fixed_discount": {
+        "scenes": 18781,
+        "lower_severity_contact": 25,
+        "higher_severity_contact": 5,
+        "initial_contact": 83,
+        "any_contact": 113,
+        "lower_severity_contact_rate": 0.0013311325275544433,
+        "higher_severity_contact_rate": 0.0002662265055108887,
+        "initial_contact_rate": 0.004419359991480752,
+        "any_contact_rate": 0.006016719024546084
+      },
+      "two_layer_mpc": {
+        "scenes": 18781,
+        "lower_severity_contact": 258,
+        "higher_severity_contact": 48,
+        "initial_contact": 83,
+        "any_contact": 389,
+        "lower_severity_contact_rate": 0.013737287684361854,
+        "higher_severity_contact_rate": 0.002555774452904531,
+        "initial_contact_rate": 0.004419359991480752,
+        "any_contact_rate": 0.02071242212874714
+      },
+      "human": {
+        "scenes": 18781,
+        "lower_severity_contact": 1261,
+        "higher_severity_contact": 190,
+        "initial_contact": 83,
+        "any_contact": 1534,
+        "lower_severity_contact_rate": 0.06714232468984613,
+        "higher_severity_contact_rate": 0.010116607209413769,
+        "initial_contact_rate": 0.004419359991480752,
+        "any_contact_rate": 0.08167829189074065
+      }
+    },
+    "Waymo Open Motion": {
+      "continuous_ttc": {
+        "scenes": 2930,
+        "lower_severity_contact": 4,
+        "higher_severity_contact": 0,
+        "initial_contact": 11,
+        "any_contact": 15,
+        "lower_severity_contact_rate": 0.0013651877133105802,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.0037542662116040954,
+        "any_contact_rate": 0.005119453924914676
+      },
+      "discrete_ttc": {
+        "scenes": 2930,
+        "lower_severity_contact": 4,
+        "higher_severity_contact": 0,
+        "initial_contact": 11,
+        "any_contact": 15,
+        "lower_severity_contact_rate": 0.0013651877133105802,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.0037542662116040954,
+        "any_contact_rate": 0.005119453924914676
+      },
+      "continuous_fixed_discount": {
+        "scenes": 2930,
+        "lower_severity_contact": 4,
+        "higher_severity_contact": 0,
+        "initial_contact": 11,
+        "any_contact": 15,
+        "lower_severity_contact_rate": 0.0013651877133105802,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.0037542662116040954,
+        "any_contact_rate": 0.005119453924914676
+      },
+      "discrete_fixed_discount": {
+        "scenes": 2930,
+        "lower_severity_contact": 4,
+        "higher_severity_contact": 0,
+        "initial_contact": 11,
+        "any_contact": 15,
+        "lower_severity_contact_rate": 0.0013651877133105802,
+        "higher_severity_contact_rate": 0.0,
+        "initial_contact_rate": 0.0037542662116040954,
+        "any_contact_rate": 0.005119453924914676
+      },
+      "two_layer_mpc": {
+        "scenes": 2930,
+        "lower_severity_contact": 42,
+        "higher_severity_contact": 31,
+        "initial_contact": 11,
+        "any_contact": 84,
+        "lower_severity_contact_rate": 0.014334470989761093,
+        "higher_severity_contact_rate": 0.010580204778156996,
+        "initial_contact_rate": 0.0037542662116040954,
+        "any_contact_rate": 0.028668941979522185
+      },
+      "human": {
+        "scenes": 2930,
+        "lower_severity_contact": 24,
+        "higher_severity_contact": 2,
+        "initial_contact": 11,
+        "any_contact": 37,
+        "lower_severity_contact_rate": 0.008191126279863481,
+        "higher_severity_contact_rate": 0.0006825938566552901,
+        "initial_contact_rate": 0.0037542662116040954,
+        "any_contact_rate": 0.012627986348122866
+      }
+    }
+  }
+}

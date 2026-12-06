@@ -7,7 +7,7 @@ import json
 
 import numpy as np
 
-from run_full_path_ttc import DEST as EXPERIMENT, SOURCE, inputs
+from run_full_path_ttc import ARCHIVED_SCREEN as EXPERIMENT, SOURCE, inputs
 
 DEST = EXPERIMENT / "stall_diagnostics"
 ARMS = ("continuous_ttc", "discrete_ttc")

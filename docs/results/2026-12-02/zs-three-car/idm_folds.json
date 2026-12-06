@@ -1,0 +1,244 @@
+{
+  "vehicle_tracks_000.csv": {
+    "train": [
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_009.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.277410184078585
+  },
+  "vehicle_tracks_001.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_009.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      15.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.1705502713332772
+  },
+  "vehicle_tracks_002.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_009.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.1828419106924453
+  },
+  "vehicle_tracks_003.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_009.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.100499512152778
+  },
+  "vehicle_tracks_004.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_009.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.2641978296241403
+  },
+  "vehicle_tracks_005.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_009.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.0723189214914253
+  },
+  "vehicle_tracks_006.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_009.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.1689509452644664
+  },
+  "vehicle_tracks_007.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_009.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.181033361925029
+  },
+  "vehicle_tracks_008.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_009.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.300261113789264
+  },
+  "vehicle_tracks_009.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_010.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.2322507137374445
+  },
+  "vehicle_tracks_010.csv": {
+    "train": [
+      "vehicle_tracks_000.csv",
+      "vehicle_tracks_001.csv",
+      "vehicle_tracks_002.csv",
+      "vehicle_tracks_003.csv",
+      "vehicle_tracks_004.csv",
+      "vehicle_tracks_005.csv",
+      "vehicle_tracks_006.csv",
+      "vehicle_tracks_007.csv",
+      "vehicle_tracks_008.csv",
+      "vehicle_tracks_009.csv"
+    ],
+    "params": [
+      10.0,
+      0.7,
+      1.0,
+      1.0,
+      1.5
+    ],
+    "heldout_accel_mse": 1.3143650531233155
+  }
+}

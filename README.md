@@ -51,7 +51,13 @@ The raw scan keeps one entry per recording and unordered vehicle pair, compares 
 
 ## Replay measured paths to their endpoints
 
-The full-path experiment synchronizes **125,932** pairs from INTERACTION, Songdo, SinD, and Waymo. Each car follows its own measured route and records its own arrival time. At the first arrival, that car leaves the interaction and the safety measurement ends. The second car continues to its endpoint. The study compares discrete and continuous offers under TTC-adaptive and fixed discounts, with and without predictive safety screening. [Experiment protocol, results, and reproduction commands](docs/fixed_path_replay.md)
+The full-path experiment synchronizes **125,932** pairs from INTERACTION, Songdo, SinD, and Waymo. Each car follows its own measured route and records its own arrival time. At the first arrival, that car leaves the interaction and the safety measurement ends. The second car continues to its endpoint. The study compares discrete and continuous offers under TTC-adaptive and fixed discounts with predictive safety screening. Contacts are graded by pre-contact closing speed. [Experiment protocol, results, and reproduction commands](docs/fixed_path_replay.md)
+
+## December 2026 experiment update
+
+- The [two-vehicle update](docs/results/2026-12-02/README.md) includes the full-cohort swept safety results, the discount sensitivity analysis, and the TTC proposal scoring pilot on 4,096 paired scenes.
+- The [multi-vehicle study](docs/results/2026-12-02/multicar/report.md) evaluates six controllers on 6,448 events with 3 to 16 vehicles. The [ZS three-vehicle study](docs/results/2026-12-02/zs-three-car/report.md) documents the directed merge experiment and its spatial safety scoring.
+- The December 4 briefing summarizes the two-vehicle and multi-vehicle runs. [Markdown](docs/reports/2026-12-04/12.4.md) · [PDF](docs/reports/2026-12-04/12.4.pdf)
 
 ## Reproduce the experiments
 

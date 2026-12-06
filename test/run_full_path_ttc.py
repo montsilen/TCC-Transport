@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 import csv
 import ctypes
 from functools import lru_cache
+import hashlib
 import json
 
 import numpy as np
@@ -12,7 +13,8 @@ import numpy as np
 from run_common_window_ttc import ARMS, BLOCK, FIELDS, RESULTS, SOURCE, Route, observed_region, read_arrays
 
 
-DEST = RESULTS / "full_path_ttc_15mps"
+ARCHIVED_SCREEN = RESULTS / "full_path_ttc_15mps"
+DEST = RESULTS / "full_path_ttc_swept_15mps"
 WITHOUT_SHIELD = RESULTS / "full_path_ttc_no_shield_15mps"
 UNFILTERED = False
 PRIOR = RESULTS / "common_window_ttc_15mps" / "episodes.csv"
@@ -29,7 +31,7 @@ def initialize(without_fixed_release=False):
     if without_fixed_release:
         eligible = set()
     elif UNFILTERED:
-        eligible = set(json.loads((RESULTS / "full_path_ttc_15mps" / "fixed_release_ids.json").read_bytes()))
+        eligible = set(json.loads((ARCHIVED_SCREEN / "fixed_release_ids.json").read_bytes()))
     else:
         with PRIOR.open(encoding="utf-8-sig", newline="") as stream:
             eligible = {r["scene_id"] for r in csv.DictReader(stream) if r["arm"] == ARMS[-1]}
@@ -47,7 +49,12 @@ def kernel():
     library = ctypes.CDLL(str(DEST / "full_path_ttc_kernel.dll"))
     array = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
     integer = ctypes.c_int
-    evaluate = library.evaluate_unfiltered_endpoints if UNFILTERED else library.evaluate_endpoints
+    if UNFILTERED:
+        evaluate = library.evaluate_unfiltered_endpoints
+    elif DEST == ARCHIVED_SCREEN:
+        evaluate = library.evaluate_endpoints
+    else:
+        evaluate = library.evaluate_swept_endpoints
     evaluate.argtypes = [array, integer, array, integer, array, array, array, array, array, array, integer, array, array]
     evaluate.restype = integer
     score = library.score_endpoints
@@ -250,6 +257,15 @@ def aggregate():
             "scenario_scope": "Fixed-path, two-vehicle geometry; additional traffic participants and signal phases are outside the simulator.",
         },
     }
+    if not UNFILTERED and DEST != ARCHIVED_SCREEN:
+        result["settings"]["endpoint_kernel_sha256"] = hashlib.sha256(
+            (DEST / "full_path_ttc_kernel.dll").read_bytes()
+        ).hexdigest()
+        result["settings"]["bargaining_execution"] = (
+            "Check the swept rectangles, including the first exit. Prefer 1 m clearance, "
+            "then physical separation. Retain a checked plan to first exit or joint stop. "
+            "With no such plan, rank bounded emergency actions by immediate clearance."
+        )
     if UNFILTERED:
         result["settings"].update({
             "safety_exposure": "Through first contact, first terminal arrival, or a stationary-state stop, whichever comes first.",
@@ -268,7 +284,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("init", "run", "combine"))
     parser.add_argument("--shard", type=int, choices=range(8))
-    parser.add_argument("--unfiltered", action="store_true", help="Remove the bargaining safety shield and mark first contact as failure.")
+    policy = parser.add_mutually_exclusive_group()
+    policy.add_argument("--unfiltered", action="store_true", help="Remove the bargaining safety shield and mark first contact as failure.")
+    policy.add_argument("--legacy-shield", action="store_true", help="Reproduce the archived 0.2 s sampled screen.")
     parser.add_argument("--without-fixed-release", action="store_true",
                         help="Initialize a six-method run without the archived fixed-release cohort.")
     args = parser.parse_args()
@@ -277,6 +295,8 @@ if __name__ == "__main__":
     if args.unfiltered:
         UNFILTERED = True
         DEST = WITHOUT_SHIELD
+    elif args.legacy_shield:
+        DEST = ARCHIVED_SCREEN
     if args.stage == "init":
         initialize(args.without_fixed_release)
     elif args.stage == "run":

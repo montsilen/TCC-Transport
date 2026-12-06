@@ -18,16 +18,30 @@ struct Path {
     int n;
     double entry, exit;
     double end() const { return data[4*(n-1)]; }
-    Pose at(double position) const {
+    int segment(double position) const {
         int lo=0, hi=n-1;
         while (lo+1<hi) {
             int mid=(lo+hi)/2;
             if (data[4*mid]<=position) lo=mid; else hi=mid;
         }
-        const auto *a=data+4*lo, *b=data+4*hi;
+        return lo;
+    }
+    Pose at(double position) const {
+        const auto *a=data+4*segment(position), *b=a+4;
         const double f=std::clamp((position-a[0])/(b[0]-a[0]),0.,1.);
         const double theta=a[3]+f*(b[3]-a[3]);
         return {a[1]+f*(b[1]-a[1]),a[2]+f*(b[2]-a[2]),std::cos(theta),std::sin(theta)};
+    }
+    double total_turn(double from,double to) const {
+        to=std::min(to,end());
+        double turn=0.;
+        for(int i=segment(from);from<to;++i) {
+            const double *a=data+4*i,*b=a+4;
+            const double stop=std::min(to,b[0]);
+            turn+=std::abs(b[3]-a[3])*(stop-from)/(b[0]-a[0]);
+            from=stop;
+        }
+        return turn;
     }
 };
 struct Size { double l,w; };
@@ -43,7 +57,7 @@ struct Profile {
 struct Metrics {
     double minimum=inf, pa=0, pb=0, finish=inf;
     double finish_a=inf,finish_b=inf;
-    double exposure=0, elapsed=0, first_contact=inf;
+    double exposure=0, elapsed=0, first_contact=inf, contact_closing_speed=inf;
     int overlaps=0, near=0, initial=0, ever=0, fallback=0, replans=0, refinements=0, stalled=0;
 };
 struct Decision {
@@ -55,15 +69,37 @@ struct Decision {
 using Pair = std::array<int,2>;
 using Banks = std::array<std::vector<Profile>,2>;
 
-double gap_axis(const Pose&a,const Pose&b,const Size&sa,const Size&sb) {
+double separating_gap(const Pose&a,const Pose&b,const Size&sa,const Size&sb) {
     const double dx=b.x-a.x,dy=b.y-a.y;
-    if (std::abs(dx)>sa.l+sa.w+sb.l+sb.w+.01 || std::abs(dy)>sa.l+sa.w+sb.l+sb.w+.01)
-        return 1;
     const double cos=std::abs(a.c*b.c+a.s*b.s),sin=std::abs(a.c*b.s-a.s*b.c);
     return std::max({std::abs(dx*a.c+dy*a.s)-sa.l-sb.l*cos-sb.w*sin,
                      std::abs(-dx*a.s+dy*a.c)-sa.w-sb.l*sin-sb.w*cos,
                      std::abs(dx*b.c+dy*b.s)-sb.l-sa.l*cos-sa.w*sin,
                      std::abs(-dx*b.s+dy*b.c)-sb.w-sa.l*sin-sa.w*cos});
+}
+double gap_axis(const Pose&a,const Pose&b,const Size&sa,const Size&sb) {
+    const double far=sa.l+sa.w+sb.l+sb.w+.01;
+    if(std::abs(b.x-a.x)>far || std::abs(b.y-a.y)>far) return 1;
+    return separating_gap(a,b,sa,sb);
+}
+double normal_closing_speed(const Pose&a,const Pose&b,const Pose&next_a,const Pose&next_b,
+                            const Size&sa,const Size&sb,double elapsed) {
+    const double dx=b.x-a.x, dy=b.y-a.y;
+    double limiting_gap=-inf, closing=0;
+    for (const auto& axis : std::array<std::array<double,2>,4>{{
+            {a.c,a.s},{-a.s,a.c},{b.c,b.s},{-b.s,b.c}}}) {
+        const auto [x,y]=axis;
+        const double separation=dx*x+dy*y;
+        const double radius=sa.l*std::abs(a.c*x+a.s*y)+sa.w*std::abs(-a.s*x+a.c*y)
+                           +sb.l*std::abs(b.c*x+b.s*y)+sb.w*std::abs(-b.s*x+b.c*y);
+        const double gap=std::abs(separation)-radius;
+        const double change=((next_b.x-next_a.x)-dx)*x+((next_b.y-next_a.y)-dy)*y;
+        const double speed=std::max(0.,-(separation<0?-change:change)/elapsed);
+        // Use the last separating axis to close. At a corner tie, retain the larger closing speed.
+        if (gap>limiting_gap+1e-9) {limiting_gap=gap;closing=speed;}
+        else if (std::abs(gap-limiting_gap)<=1e-9) closing=std::max(closing,speed);
+    }
+    return closing;
 }
 double point_box_squared(double x,double y,const Pose&b,const Size&sb) {
     const double dx=x-b.x,dy=y-b.y;
@@ -291,6 +327,8 @@ Metrics assess(const Path*paths,const Size*sizes,const double*times,const double
     m.exposure=horizon;
     int index=0;
     bool was_contact=false;
+    Pose previous_a{}, previous_b{};
+    double previous_clock=0;
     auto observe=[&](double clock,bool first) {
         while(index+1<n-1&&times[index+1]<clock) ++index;
         const int next=std::min(index+1,n-1);
@@ -303,12 +341,18 @@ Metrics assess(const Path*paths,const Size*sizes,const double*times,const double
         double d=box_gap(pa,pb,sizes[0],sizes[1],std::max(1.00001,m.minimum));
         m.minimum=std::min(m.minimum,d);
         const bool contact=d<=1e-9;
-        if(contact && !m.ever) m.first_contact=clock;
+        if(contact && !m.ever) {
+            m.first_contact=clock;
+            if (!first)
+                m.contact_closing_speed=normal_closing_speed(previous_a,previous_b,pa,pb,
+                                                            sizes[0],sizes[1],clock-previous_clock);
+        }
         if(first) m.initial=contact;
         else if(contact&&!was_contact) m.overlaps=1;
         m.ever|=contact;
         m.near|=!contact&&d<=1.;
         was_contact=contact;
+        previous_a=pa; previous_b=pb; previous_clock=clock;
         m.pa=a;m.pb=b;
     };
     observe(0,true);
@@ -356,14 +400,182 @@ bool executed_contact(const Path* paths,const Size* sizes,const State* before,co
     return contact(active_until);
 }
 
+using JointState = std::array<State,2>;
+using JointPlan = std::vector<JointState>;
+using Stations = std::array<double,2>;
+using TargetSpeeds = std::array<double,2>;
+
+bool has_remaining_motion(const JointPlan& plan) {
+    return plan.size()>1 && !same_state(plan.front().data(),plan.back().data());
+}
+
+// The scorer linearly interpolates station between dynamics ticks. On that
+// interval a corner moves at most arc travel + corner radius * total turn,
+// including heading reversals at intermediate path knots.
+bool swept_clear(const Path* paths,const Size* sizes,Stations from,Stations to,double margin=0,int depth=0) {
+    const double tolerance=margin+1e-6;
+    const auto a=paths[0].at(from[0]), b=paths[1].at(from[1]);
+    const double ra=std::hypot(sizes[0].l,sizes[0].w), rb=std::hypot(sizes[1].l,sizes[1].w);
+    const double travel=to[0]-from[0]+to[1]-from[1];
+    if(std::hypot(b.x-a.x,b.y-a.y)>ra+rb+travel+tolerance) return true;
+    const double gap=separating_gap(a,b,sizes[0],sizes[1]);
+    if(gap<=tolerance) return false;
+    const double movement=travel+ra*paths[0].total_turn(from[0],to[0])
+                                +rb*paths[1].total_turn(from[1],to[1]);
+    if(gap>movement+tolerance) return true;
+    if(depth==8) return false; // unresolved even at <0.4 ms: reject conservatively
+    const Stations mid{(from[0]+to[0])/2,(from[1]+to[1])/2};
+    return swept_clear(paths,sizes,from,mid,margin,depth+1) && swept_clear(paths,sizes,mid,to,margin,depth+1);
+}
+
+bool certified_tick(const Path* paths,const Size* sizes,const JointState& before,const JointState& after,double margin=0) {
+    double fraction=1.;
+    for(int j=0;j<2;++j) {
+        if(before[j].p>=paths[j].end()) return true; // first arrival was checked on the previous tick
+        if(after[j].p>=paths[j].end())
+            fraction=std::min(fraction,(paths[j].end()-before[j].p)/(after[j].p-before[j].p));
+    }
+    Stations from{before[0].p,before[1].p}, to;
+    for(int j=0;j<2;++j) to[j]=from[j]+fraction*(after[j].p-from[j]);
+    return swept_clear(paths,sizes,from,to,margin);
+}
+
+bool departed(const Path* paths,const JointState& state) {
+    return state[0].p>=paths[0].end() || state[1].p>=paths[1].end();
+}
+
+// Follow these targets for up to 12 s. If both cars are still on the road,
+// append verified braking to rest before accepting the continuation.
+bool append_escape(JointPlan& plan,const Path* paths,const Size* sizes,const TargetSpeeds& targets,double margin=0) {
+    const auto prefix=plan.size();
+    for(int step=0;step<samples-1;++step) {
+        const auto before=plan.back();
+        if(departed(paths,before)) return true;
+        JointState next;
+        for(int j=0;j<2;++j) next[j]=advance(before[j],targets[j],inf);
+        if(!certified_tick(paths,sizes,before,next,margin)) {
+            plan.resize(prefix);
+            return false;
+        }
+        plan.push_back(next);
+        if(departed(paths,next) || (next[0].v==0 && next[1].v==0)) return true;
+    }
+    if((targets[0]>0 || targets[1]>0) && append_escape(plan,paths,sizes,{0,0},margin)) return true;
+    plan.resize(prefix);
+    return false;
+}
+
+bool certify_proposal(JointPlan& plan,const std::array<Profile,2>& chosen,const Path* paths,const Size* sizes,double margin=0) {
+    plan.clear();
+    plan.push_back({chosen[0].trajectory[0],chosen[1].trajectory[0]});
+    for(int step=1;step<samples;++step) {
+        JointState next{chosen[0].trajectory[step],chosen[1].trajectory[step]};
+        if(!certified_tick(paths,sizes,plan.back(),next,margin)) break;
+        plan.push_back(next);
+        if(departed(paths,next)) return true;
+        if(step==replan && same_state(plan.front().data(),next.data())) return false;
+    }
+    if(plan.size()<replan+1) return false;
+    // Long paths may extend beyond the nominal 12 s prediction.
+    if(plan.size()==samples && append_escape(plan,paths,sizes,{0,0},margin)) return true;
+    plan.resize(replan+1);
+    return append_escape(plan,paths,sizes,{cap,0},margin)
+        || append_escape(plan,paths,sizes,{0,cap},margin)
+        || append_escape(plan,paths,sizes,{0,0},margin);
+}
+
+bool find_recovery(JointPlan& plan,const Path* paths,const Size* sizes,const JointState& state,double margin) {
+    const int first=eta(paths[1].entry,state[1])<eta(paths[0].entry,state[0])?1:0;
+    for(double speed:{cap,3.,1.}) {
+        for(int passing:{first,1-first}) {
+            TargetSpeeds targets{0,0};
+            targets[passing]=speed;
+            plan.assign(1,state);
+            if(append_escape(plan,paths,sizes,targets,margin)) return true;
+        }
+    }
+    for(const TargetSpeeds targets : {TargetSpeeds{3,1},TargetSpeeds{1,3},TargetSpeeds{1,1}}) {
+        plan.assign(1,state);
+        if(append_escape(plan,paths,sizes,targets,margin)) return true;
+    }
+    plan.assign(1,state);
+    return margin==0 && append_escape(plan,paths,sizes,{0,0});
+}
+
+// Prefer the 1 m near-miss buffer. Where route geometry cannot support it,
+// try physically separated trajectories. A stored suffix survives replanning.
+bool choose_execution_plan(JointPlan& reserve,double& reserve_margin,const Path* paths,const Size* sizes,
+                           const JointState& state,const std::array<Profile,2>& chosen,bool have_proposal) {
+    JointPlan replacement;
+    const bool moving_reserve=has_remaining_motion(reserve);
+    const double initial_gap=separating_gap(paths[0].at(state[0].p),paths[1].at(state[1].p),sizes[0],sizes[1]);
+    for(double margin:{1.,0.}) {
+        if(initial_gap<=margin+1e-6) continue;
+        if(have_proposal && certify_proposal(replacement,chosen,paths,sizes,margin)) {
+            if(moving_reserve && reserve_margin>=margin &&
+               departed(paths,reserve.back()) && !departed(paths,replacement.back())) return false;
+            reserve.swap(replacement);
+            reserve_margin=margin;
+            return true;
+        }
+        if(moving_reserve && reserve_margin>=margin) return false;
+        if(find_recovery(replacement,paths,sizes,state,margin)) {
+            reserve.swap(replacement);
+            reserve_margin=margin;
+            return false;
+        }
+    }
+    // With no certified continuation the caller compares short emergency actions.
+    return false;
+}
+
+// Only used without a certified reserve. Prefer a clear executed interval,
+// then the largest minimum and terminal separating gaps on the scoring grid.
+JointPlan emergency_segment(const Path* paths,const Size* sizes,const JointState& state) {
+    JointPlan best;
+    std::array<double,3> best_score{-inf,-inf,-inf};
+    for(const TargetSpeeds targets : {TargetSpeeds{0,0},TargetSpeeds{cap,0},TargetSpeeds{0,cap},
+                                      TargetSpeeds{state[0].v,state[1].v}}) {
+        JointPlan trial{state};
+        bool clear=true;
+        double minimum=inf, gap=-inf;
+        for(int step=0;step<replan;++step) {
+            const auto before=trial.back();
+            JointState next;
+            double active=1.;
+            for(int j=0;j<2;++j) {
+                next[j]=advance(before[j],targets[j],inf);
+                if(next[j].p>=paths[j].end())
+                    active=std::min(active,(paths[j].end()-before[j].p)/(next[j].p-before[j].p));
+            }
+            clear=clear&&certified_tick(paths,sizes,before,next);
+            for(int i=1;i<=5;++i) {
+                const double f=std::min(i/5.,active);
+                const auto a=paths[0].at(before[0].p+f*(next[0].p-before[0].p));
+                const auto b=paths[1].at(before[1].p+f*(next[1].p-before[1].p));
+                gap=separating_gap(a,b,sizes[0],sizes[1]);
+                minimum=std::min(minimum,gap);
+                if(f>=active) break;
+            }
+            trial.push_back(next);
+            if(departed(paths,next)) break;
+        }
+        const std::array<double,3> score{double(clear),minimum,gap};
+        if(score>best_score) { best_score=score; best.swap(trial); }
+    }
+    return best;
+}
+
 Metrics simulate(const Path*paths,const Size*sizes,const double*initial,double horizon,int arm,const double* goals,
                  bool endpoint_exit=false,std::vector<Decision>* trace=nullptr,
-                 bool fail_on_contact=false,bool unfiltered=false) {
+                 bool fail_on_contact=false,bool unfiltered=false,bool execution_shield=false) {
     const bool continuous=arm==0||arm==2, use_ttc=arm==0||arm==1, mpc=arm==4;
     State state[2]{{0,initial[0]},{0,initial[1]}};
     std::vector<double> times{0}, progress{0,0};
     Metrics work;
     Banks banks;
+    JointPlan reserve;
+    double reserve_margin=0;
     for(auto& bank:banks) bank.reserve(40);
     const int steps=endpoint_exit?0:std::max(1,int(std::ceil(horizon/dt)));
     bool detected=fail_on_contact&&contact_at(paths,sizes,0,0);
@@ -404,21 +616,35 @@ Metrics simulate(const Path*paths,const Size*sizes,const double*initial,double h
                 }
             }
         }
-        work.fallback+=!have;
+        const bool shield_active=execution_shield&&!alone;
+        const bool nominal=shield_active?
+            choose_execution_plan(reserve,reserve_margin,paths,sizes,{state[0],state[1]},chosen,have):have;
+        const bool use_reserve=shield_active&&reserve.size()>1;
+        JointPlan emergency;
+        if(shield_active&&!use_reserve) emergency=emergency_segment(paths,sizes,{state[0],state[1]});
+        work.fallback+=!nominal;
         for(int step=1;step<=execute;step++) {
             const State before[2]{state[0],state[1]};
-            for(int j=0;j<2;j++) if(!endpoint_exit||state[j].p<paths[j].end())
-                state[j]=have?chosen[j].trajectory[step]:advance(state[j],0,endpoint_exit?inf:paths[j].end());
+            for(int j=0;j<2;j++) {
+                if(endpoint_exit&&state[j].p>=paths[j].end()) continue;
+                if(use_reserve) state[j]=reserve[std::min<std::size_t>(step,reserve.size()-1)][j];
+                else if(!emergency.empty()) state[j]=emergency[step][j];
+                else if(nominal) state[j]=chosen[j].trajectory[step];
+                else state[j]=advance(state[j],0,endpoint_exit?inf:paths[j].end());
+            }
             times.push_back(++tick*dt);
             progress.push_back(state[0].p);progress.push_back(state[1].p);
             if(fail_on_contact&&executed_contact(paths,sizes,before,state,tick)) {detected=true;break;}
             // Begin independent control at the first dynamics tick following an exit.
             if(endpoint_exit&&((!done_a&&state[0].p>=paths[0].end())||(!done_b&&state[1].p>=paths[1].end()))) break;
         }
-        if(trace) trace->push_back({start_tick,tick-start_tick,feasible_pairs,!have,
+        if(use_reserve)
+            reserve.erase(reserve.begin(),reserve.begin()+std::min<std::size_t>(tick-start_tick,reserve.size()-1));
+        if(trace) trace->push_back({start_tick,tick-start_tick,feasible_pairs,!nominal,
                                     {previous[0],previous[1]},{state[0],state[1]},
                                     {chosen[0].offer,chosen[1].offer}});
-        if(endpoint_exit&&!detected&&same_state(previous,state)) {work.stalled=1;break;}
+        if(endpoint_exit&&!detected&&same_state(previous,state) &&
+           !(use_reserve && has_remaining_motion(reserve))) {work.stalled=1;break;}
     }
     auto result=assess(paths,sizes,times.data(),progress.data(),int(times.size()),
                        endpoint_exit?times.back():horizon,goals,endpoint_exit,fail_on_contact);
@@ -491,19 +717,29 @@ extern "C" __declspec(dllexport) void score_window(const double *path_a,int coun
 
 static int evaluate_terminal_case(const double *path_a,int count_a,const double *path_b,int count_b,
         const double *entry,const double *exit,const double *dimensions,const double *initial,
-        const double *times,const double *progress,int n,const double *release,double *out,bool unfiltered) {
+        const double *times,const double *progress,int n,const double *release,double *out,bool unfiltered,
+        int contact_arm=-1,bool execution_shield=false) {
     if (n<2||count_a<2||count_b<2) return 1;
     Path paths[2]{{path_a,count_a,entry[0],exit[0]},{path_b,count_b,entry[1],exit[1]}};
     Size sizes[2]{{dimensions[0]/2,dimensions[1]/2},{dimensions[2]/2,dimensions[3]/2}};
     const double goals[2]{paths[0].end(),paths[1].end()};
     const bool include_release=std::isfinite(release[0]);
-    for (int arm=0;arm<6+int(include_release);arm++) {
+    if (contact_arm>=6+int(include_release)) return 1;
+    const int first=contact_arm>=0?contact_arm:0;
+    const int limit=contact_arm>=0?contact_arm+1:6+int(include_release);
+    for (int arm=first;arm<limit;arm++) {
         Metrics m;
         if(arm==5) m=assess(paths,sizes,times,progress,n,times[n-1],goals,true,unfiltered);
         else if(arm==6) {
             for(int j=0;j<2;j++) {paths[j].entry=release[j]; paths[j].exit=release[2+j];}
             m=fixed_release(paths,sizes,initial,0,goals,true,unfiltered);
-        } else m=simulate(paths,sizes,initial,0,arm,goals,true,nullptr,unfiltered,unfiltered&&arm<4);
+        } else m=simulate(paths,sizes,initial,0,arm,goals,true,nullptr,unfiltered,unfiltered&&arm<4,
+                          execution_shield&&arm<4);
+        if(contact_arm>=0) {
+            out[0]=m.first_contact;
+            out[1]=m.contact_closing_speed;
+            return 0;
+        }
         double* slot=out+arm*(unfiltered?17:16);
         serialize(slot,m);
         slot[13]=m.exposure;slot[14]=m.elapsed;slot[15]=m.stalled;
@@ -512,11 +748,36 @@ static int evaluate_terminal_case(const double *path_a,int count_a,const double 
     return 0;
 }
 
+extern "C" __declspec(dllexport) int evaluate_endpoint_contact(const double *path_a,int count_a,
+        const double *path_b,int count_b,const double *entry,const double *exit,const double *dimensions,
+        const double *initial,const double *times,const double *progress,int n,const double *release,
+        int arm,double *out) {
+    if(arm<0) return 1;
+    return evaluate_terminal_case(path_a,count_a,path_b,count_b,entry,exit,dimensions,initial,
+                                  times,progress,n,release,out,false,arm);
+}
+
 extern "C" __declspec(dllexport) int evaluate_endpoints(const double *path_a,int count_a,const double *path_b,int count_b,
         const double *entry,const double *exit,const double *dimensions,const double *initial,
         const double *times,const double *progress,int n,const double *release,double *out) {
     return evaluate_terminal_case(path_a,count_a,path_b,count_b,entry,exit,dimensions,initial,
                                   times,progress,n,release,out,false);
+}
+
+extern "C" __declspec(dllexport) int evaluate_swept_endpoint_contact(const double *path_a,int count_a,
+        const double *path_b,int count_b,const double *entry,const double *exit,const double *dimensions,
+        const double *initial,const double *times,const double *progress,int n,const double *release,
+        int arm,double *out) {
+    if(arm<0) return 1;
+    return evaluate_terminal_case(path_a,count_a,path_b,count_b,entry,exit,dimensions,initial,
+                                  times,progress,n,release,out,false,arm,true);
+}
+
+extern "C" __declspec(dllexport) int evaluate_swept_endpoints(const double *path_a,int count_a,const double *path_b,int count_b,
+        const double *entry,const double *exit,const double *dimensions,const double *initial,
+        const double *times,const double *progress,int n,const double *release,double *out) {
+    return evaluate_terminal_case(path_a,count_a,path_b,count_b,entry,exit,dimensions,initial,
+                                  times,progress,n,release,out,false,-1,true);
 }
 
 extern "C" __declspec(dllexport) int evaluate_unfiltered_endpoints(const double *path_a,int count_a,

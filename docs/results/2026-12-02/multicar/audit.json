@@ -1,0 +1,8 @@
+{
+  "events": 6448,
+  "arms": 6,
+  "all_episode_labels": 38688,
+  "audited_events": 71,
+  "independently_checked_geometries": 426,
+  "max_gap_error_m": 1.687538997430238e-13
+}

@@ -1,0 +1,25 @@
+{
+  "design": "One-step counterfactual on unchanged fixed-0.8 reference rollouts. Compare the same planning state, candidate set and copy of same previously retained reserve. Only swap the discount. All 2048 reference runs checked against archived episodes. Motion tolerance 1e-8 m or m/s. 128 pairs sampled per shard with RNG seed 20261202 + shard.",
+  "by_reference_arm": {
+    "continuous_fixed_discount": {
+      "pairs": 1024,
+      "joint_ticks": 16975,
+      "discount_evaluated": 303,
+      "different_offer": 36,
+      "different_proposed_prefix": 24,
+      "different_execution": 22,
+      "different_proposed_prefix_same_execution": 2,
+      "pairs_with_different_execution": 12
+    },
+    "discrete_fixed_discount": {
+      "pairs": 1024,
+      "joint_ticks": 17940,
+      "discount_evaluated": 209,
+      "different_offer": 6,
+      "different_proposed_prefix": 6,
+      "different_execution": 6,
+      "different_proposed_prefix_same_execution": 0,
+      "pairs_with_different_execution": 6
+    }
+  }
+}

@@ -3,116 +3,32 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
-from dataclasses import dataclass
 import json
 from pathlib import Path
 import pickle
 import sys
-import xml.etree.ElementTree as ET
 
 import numpy as np
 import shapely
-from shapely.geometry import LineString, Point, Polygon
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import run_fixed_path_ttc_trial as trial
 from fixed_path_merge_policy import FORECAST_STRIDE, MergePolicy
-from fixed_path_trial_scene import DATA, Route, Scene, traffic_files
+from fixed_path_trial_scene import Route, Scene, traffic_files
 from traffic_data.fixed_path.find_raw_fixed_path_pairs import read_tracks
+from traffic_data.fixed_path.zs_merge_map import APPROACH_M, GATE_AFTER_M, SITE, mapped_merges, projection
 
 
-SITE = "DR_CHN_Merging_ZS"
 RESULTS = ROOT / "Result"
 PRIOR = RESULTS / "fixed_path_trial_1000" / "full_candidate_sweep_15mps" / "screening.csv"
 RAW = RESULTS / "fixed_path_audit" / "raw_near_miss_interaction.csv"
 DEST = RESULTS / "fixed_path_merge_gate_zs_15mps"
-GATE_AFTER_M = 5.0
-APPROACH_M = 45.0
 SPEED_LIMIT = 15.0
 ARMS = tuple((mode, method) for mode in ("discrete", "continuous")
              for method in ("ttc_bargaining", "fixed_discount_bargaining")) + (
     ("baseline", "two_layer_mpc"), ("baseline", "fixed_release"), ("baseline", "human"))
-
-
-def projection(points, axis):
-    return np.sum(points * axis, axis=-1)
-
-
-@dataclass
-class Merge:
-    name: str
-    taper_lanelet: str
-    receiving_lanelet: str
-    tip: np.ndarray
-    direction: np.ndarray
-    center: np.ndarray
-    gate: np.ndarray
-    ramp: object
-    main: object
-
-    def gate_crossing(self, track):
-        signed = projection(track.xy - self.center, self.direction)
-        candidates = np.flatnonzero((signed[:-1] < 0) & (signed[1:] >= 0))
-        for i in candidates:
-            fraction = -signed[i] / (signed[i + 1] - signed[i])
-            xy = track.xy[i] + fraction * (track.xy[i + 1] - track.xy[i])
-            along = self.gate[1] - self.gate[0]
-            relative = projection(xy - self.gate[0], along) / projection(along, along)
-            if 0 <= relative <= 1:
-                return i + 1
-        return None
-
-
-def mapped_merges():
-    root = ET.parse(DATA / "maps" / "maps" / f"{SITE}.osm_xy").getroot()
-    nodes = {n.get("id"): (float(n.get("x")), float(n.get("y"))) for n in root.findall("node")}
-    ways = {w.get("id"): np.array([nodes[n.get("ref")] for n in w.findall("nd")]) for w in root.findall("way")}
-    bounds = {
-        r.get("id"): {m.get("role"): ways[m.get("ref")] for m in r.findall("member")
-                      if m.get("role") in ("left", "right")}
-        for r in root.findall("relation")
-    }
-
-    def lane(lanelet, direction):
-        left, right = (bounds[lanelet][side] for side in ("left", "right"))
-        return tuple(x if projection(x[-1] - x[0], direction) > 0 else x[::-1] for x in (left, right))
-
-    def polygon(lanelet, direction):
-        left, right = lane(lanelet, direction)
-        return Polygon(np.concatenate((left, right[::-1])))
-
-    specifications = (
-        ("eastbound", 1, "30028", "30037",
-         ("30001", "30017", "30021", "30028"), ("30004", "30040", "30016", "30022", "30023")),
-        ("westbound", -1, "30036", "30035",
-         ("30041", "30044", "30025", "30036"), ("30043", "30032", "30024", "30031", "30035")),
-    )
-    merges = []
-    for name, sign, taper, receiver, ramps, mains in specifications:
-        heading = np.array([sign, 0])
-        taper_left, taper_right = lane(taper, heading)
-        tip = taper_left[-1]
-        assert np.allclose(tip, taper_right[-1])
-        left, right = lane(receiver, heading)
-        fractions = np.linspace(0, 1, 101)
-        centers = (shapely.get_coordinates(shapely.line_interpolate_point(LineString(left), fractions, normalized=True))
-                   + shapely.get_coordinates(shapely.line_interpolate_point(LineString(right), fractions, normalized=True))) / 2
-        centerline = LineString(centers)
-        station = centerline.project(Point(tip)) + GATE_AFTER_M
-        assert station < centerline.length
-        center = shapely.get_coordinates(centerline.interpolate(station))[0]
-        tangent = shapely.get_coordinates(centerline.interpolate(station + 0.05))[0] - center
-        direction = tangent / np.linalg.norm(tangent)
-        perpendicular = np.array([-direction[1], direction[0]])
-        gate = shapely.get_coordinates(polygon(receiver, heading).intersection(
-            LineString([center - 15 * perpendicular, center + 15 * perpendicular])))
-        assert gate.shape == (2, 2)
-        merges.append(Merge(name, taper, receiver, tip, direction, center, gate,
-                            shapely.union_all([polygon(k, heading) for k in ramps]),
-                            shapely.union_all([polygon(k, heading) for k in mains])))
-    return merges
 
 
 def pair_key(row, source_field):
